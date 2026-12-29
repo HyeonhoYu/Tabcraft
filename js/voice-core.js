@@ -41,6 +41,34 @@ export function splitText(text, lang) {
   return out.filter(s => /[\p{L}\p{N}]/u.test(s));
 }
 
+// For a cloned voice: one sentence at a time, because that model can skip words or fall silent when it gets several at once.
+const ABBR = /(?:^|[\s("'])(?:Dr|Mr|Mrs|Ms|Prof|St|Jr|Sr|vs|No|Vol|Fig|Inc|e\.g|i\.e|[A-Z])\.\s*$/;
+export function splitSentences(text, lang) {
+  const cjk = lang === 'ko' || lang === 'ja', short = cjk ? 5 : 12, max = cjk ? 120 : 260, out = [];
+  for (const para of text.split(/\n+/)) {
+    if (!para.trim()) continue;
+    let parts;
+    try { parts = [...new Intl.Segmenter(lang, { granularity: 'sentence' }).segment(para)].map(s => s.segment); }
+    catch { parts = para.match(/[^.!?\u3002\uFF01\uFF1F]+[.!?\u3002\uFF01\uFF1F]*\s*/g) || [para]; }
+    // "Dr. Yu" is not two sentences, and a very short piece such as "Yes." reads better with its neighbor.
+    const join = (list, when) => list.reduce((a, p) => { if (a.length && a.at(-1).length + p.length <= max && when(a.at(-1), p)) a[a.length - 1] += p; else a.push(p); return a; }, []);
+    const whole = join(join(parts, a => ABBR.test(a)), (a, p) => a.trim().length < short || p.trim().length < short);
+    for (const w of whole) out.push(...(w.length > max ? splitText(w, lang) : [w.trim()]));
+  }
+  return out.filter(s => /[\p{L}\p{N}]/u.test(s));
+}
+
+// Cuts the silence before and after speech, leaving a short breath on each side.
+export function trimSilence(pcm, rate, keep = 0.12) {
+  const step = Math.round(rate * 0.02), pad = Math.round(rate * keep); let a = -1, b = -1;
+  for (let i = 0; i < pcm.length; i += step) {
+    const n = Math.min(step, pcm.length - i); let e = 0;
+    for (let k = i; k < i + n; k++) e += pcm[k] * pcm[k];
+    if (Math.sqrt(e / n) > 0.003) { if (a < 0) a = i; b = i + n; }
+  }
+  return a < 0 ? pcm.slice(0, 0) : pcm.slice(Math.max(0, a - pad), Math.min(pcm.length, b + pad));
+}
+
 export class VoiceEngine {
   static async create(ort, files, opts) {
     const e = new VoiceEngine();
