@@ -15,6 +15,7 @@ Opening index.html by double click does not work. Browsers need a web address fo
 | All text, six languages | `js/i18n.js`, one line per sentence, in the order en, ko, es, ja, zh, fr |
 | Site name | `index.html` and `js/app.js` (search for Tabcraft), `icon.svg` |
 | Colors | the `:root` line in `css/style.css` |
+| Henry's poses | pictures in `img/`, chosen in `js/app.js` (search for henry) |
 | Song moods | `MOODS` in `js/song.js` |
 | Picture styles, blocked words | `STYLES` and `NO` in `js/picture.js` |
 | AI models | `js/engines.js`, `js/voice-worker.js`, `js/clone-worker.js` |

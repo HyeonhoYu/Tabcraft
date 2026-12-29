@@ -11,6 +11,9 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const opt = (rows, val) => rows.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(l)}</option>`).join('');
 export const field = (id, label, rows, val) => `<label class="fld"><span>${esc(label)}</span><select id="${id}">${opt(rows, val)}</select></label>`;
+// Henry, the site's host. One pose per place; the pictures are in img/.
+export const henry = pose => `<img class="henry" src="img/henry-${pose}.webp" alt="">`;
+const POSE = { voice: 'announce', song: 'listen', picture: 'idea', movie: 'film', library: 'read' };
 let toastTimer;
 export function toast(m) { $('#toast').textContent = m; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').textContent = '', 4500); }
 
@@ -39,9 +42,9 @@ export async function start(tool, work) {
 export function paint() {
   const el = $('#job'); if (!el) return;
   if (!job || job.tool !== view) { el.innerHTML = ''; return; }
-  if (job.over) { el.innerHTML = `<div class="err" role="alert"><b>${t(job.error)}</b><small>${esc(job.detail)}</small></div>`; return; }
+  if (job.over) { el.innerHTML = `<div class="err who" role="alert"><div class="bust">${henry('shrug')}</div><div><b>${t(job.error)}</b><small>${esc(job.detail)}</small></div></div>`; return; }
   const pct = job.b ? Math.min(100, job.a / job.b * 100) : 0, wait = !job.b || !job.a;
-  if (!el.firstChild || !$('.job', el)) { el.innerHTML = `<div class="job"><div class="r"><b></b><span></span></div><div class="bar"><i></i></div><div class="r"><small></small><button class="btn small">${t('stop')}</button></div></div>`; $('button', el).onclick = () => job?.c.abort(); }
+  if (!el.firstChild || !$('.job', el)) { el.innerHTML = `<div class="job who"><div class="bust">${henry('think')}</div><div><div class="r"><b></b><span></span></div><div class="bar"><i></i></div><div class="r"><small></small><button class="btn small">${t('stop')}</button></div></div></div>`; $('button', el).onclick = () => job?.c.abort(); }
   $('b', el).textContent = t(job.phase);
   $('span', el).textContent = !job.b ? '' : job.phase === 'getting' ? `${mb(job.a)} / ${mb(job.b)}` : `${Math.round(pct)}%`;
   $('.bar', el).classList.toggle('wait', wait); $('i', el).style.width = wait ? '' : pct + '%';
@@ -68,7 +71,7 @@ export async function showItems(tool) {
     else { const it = await store.get('items', id); Object.assign(S[it.tool], it.set); keep(); if (view === it.tool) draw(); else location.hash = it.tool; }
   };
 }
-export const toolPage = (tool, desc, form) => `<div class="band" style="--c:var(--${tool})"><div class="wrap"><h1>${t(tool)}</h1><p>${t(desc)}</p></div></div>
+export const toolPage = (tool, desc, form) => `<div class="band" style="--c:var(--${tool})"><div class="wrap"><div><h1>${t(tool)}</h1><p>${t(desc)}</p></div>${henry(POSE[tool])}</div></div>
 <div class="wrap work" style="--c:var(--${tool})"><form class="form" id="form" onsubmit="return false">${form}</form><section class="out" aria-label="${t('result')}"><div id="job" aria-live="polite"></div><div id="live"></div><h2>${t('result')}</h2><div class="items" id="items"></div></section></div>`;
 
 // ---- home -------------------------------------------------------------------------
@@ -82,16 +85,16 @@ const ART = {
 const DL = { voice: '145 MB', own: '1.6 GB', song: '6.3 GB', picture: '3.2 GB', movie: '' };
 function home() {
   const tools = [['voice', 'vDesc'], ['song', 'sDesc'], ['picture', 'pDesc'], ['movie', 'mDesc']];
-  $('#main').innerHTML = `<div class="wrap intro"><h1>${t('h1')}</h1><p>${t('sub')}</p></div>
+  $('#main').innerHTML = `<div class="wrap intro"><h1>${t('h1')}</h1><p>${t('sub')}</p>${henry('welcome')}</div>
   <div class="panels">${tools.map(([k, d]) => `<section class="panel" style="--c:var(--${k})"><h2>${t(k)}</h2><p>${t(d)}</p><div class="acts"><a class="btn" href="#${k}" aria-label="${t('open')}: ${t(k)}">${t('open')}</a>${k === 'voice' ? `<button class="btn alt" id="hear">${t('hear')}</button>` : ''}</div><svg class="art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[k]}</svg></section>`).join('')}</div>
   <section class="wrap sec"><h2>${t('checkT')}</h2><div class="checks">${['voice', 'own', 'song', 'picture', 'movie'].map(k => `<div style="--c:var(--${k === 'own' ? 'voice' : k})"><b>${t(k)}</b><span class="dl">${t('first')}: ${DL[k] || t('none')}</span><span class="req">${t(k === 'voice' || k === 'movie' ? 'needV' : 'needG')}</span><span class="st no" data-k="${k}">…</span></div>`).join('')}</div><p class="note">${t('checkNote')}</p></section>
-  <section class="wrap sec" style="padding-top:0"><h2>${t('faqT')}</h2><div class="faq">${[1, 2, 3, 4].map(i => `<div><h3>${t('q' + i)}</h3><p>${t('a' + i)}</p></div>`).join('')}</div></section>`;
+  <section class="wrap sec" style="padding-top:0"><div class="faqs">${henry('question')}<div><h2>${t('faqT')}</h2><div class="faq">${[1, 2, 3, 4].map(i => `<div><h3>${t('q' + i)}</h3><p>${t('a' + i)}</p></div>`).join('')}</div></div></div></section>`;
   const a = new Audio(); $('#hear').onclick = () => { if (!a.paused) { a.pause(); $('#hear').textContent = t('hear'); return; } a.src = `samples/${lang()}.mp3`; a.play().catch(() => {}); $('#hear').textContent = t('stop'); };
   a.onended = () => { const h = $('#hear'); if (h) h.textContent = t('hear'); }; leave = () => a.pause();
   engines.inspect().then(r => document.querySelectorAll('.st').forEach(e => { const s = r[e.dataset.k]; e.textContent = t(s); e.classList.toggle('no', s !== 'ok'); }));
 }
 function library() {
-  $('#main').innerHTML = `<div class="band" style="--c:var(--library)"><div class="wrap"><h1>${t('library')}</h1><p>${t('libNote')}</p></div></div><div class="wrap sec"><div class="items lib" id="items"></div></div>`;
+  $('#main').innerHTML = `<div class="band" style="--c:var(--library)"><div class="wrap"><div><h1>${t('library')}</h1><p>${t('libNote')}</p></div>${henry('read')}</div></div><div class="wrap sec"><div class="items lib" id="items"></div></div>`;
   showItems('');
 }
 

@@ -86,3 +86,15 @@ footer{border-top:1px solid var(--line);padding-block:32px 48px;font-size:14px;c
 @media(max-width:600px){.panels,.faq{grid-template-columns:minmax(0,1fr)}.panel{min-height:0}.panel svg.art{height:190px;margin-top:24px}nav a{padding-inline:11px}.scene{grid-template-columns:minmax(0,1fr)}.scene .th{width:132px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .chips .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Henry */
+.henry{display:block;height:auto;pointer-events:none}
+.intro{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto;padding-bottom:0;column-gap:32px}.intro h1{align-self:end}.intro p{padding-bottom:clamp(28px,4.5vw,60px)}
+.intro .henry{grid-area:1/2/3/3;align-self:end;height:clamp(300px,30vw,390px);width:auto}
+.band{overflow:hidden}.band .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;min-height:216px;position:relative}
+.band .henry{position:absolute;top:14px;right:max(20px,4vw);height:400px;width:auto}
+.who{grid-template-columns:78px minmax(0,1fr);align-items:end;padding-top:0!important;padding-bottom:0!important;overflow:hidden}.who>div:last-child{display:grid;gap:12px;padding-block:18px;align-self:center}
+.bust{height:112px;overflow:hidden}.bust .henry{width:78px;margin-top:10px}.err .bust .henry{width:150px;margin-left:-36px;max-width:none}
+.faqs{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}.faqs .henry{width:100%}
+@media(max-width:860px){.faqs{grid-template-columns:minmax(0,1fr)}.faqs .henry{display:none}}
+@media(max-width:600px){.intro .henry{grid-area:auto;height:196px;margin-right:-6px}.intro{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.intro h1{grid-column:1/-1}.intro p{align-self:center;font-size:16px;padding-bottom:16px}.band .wrap{grid-template-columns:minmax(0,1fr) 132px;min-height:176px;gap:12px}.band .henry{height:236px;right:6px;top:22px}}
