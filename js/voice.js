@@ -12,7 +12,7 @@ export const loadMine = async () => { mine = await store.list('voices').catch(()
 // Turns a saved choice (voice, language, speed, feel) into what the engine needs.
 export function voiceOpts(text, o) {
   const own = o.voice?.[0] === 'm' && mine.find(m => 'm' + m.id === o.voice);
-  return own ? { text, lang: CLONE_LANGS.includes(o.lang) ? o.lang : 'en', ref: own.ref, feel: +o.feel || 0.5 } : { text, lang: o.lang, voice: +(o.voice?.slice(1)) || 0, speed: 1.05 * (+o.speed || 1) };
+  return own ? { text, lang: CLONE_LANGS.includes(o.lang) ? o.lang : 'en', ref: own.ref, feel: +o.feel || 0.7 } : { text, lang: o.lang, voice: +(o.voice?.slice(1)) || 0, speed: 1.05 * (+o.speed || 1) };
 }
 
 // Plays pieces of sound one after another while the rest is still being made.
@@ -21,7 +21,7 @@ function player() { const ctx = new AudioContext(); let at = 0;
 let play = null;
 
 export function voiceView() {
-  const o = S.voice = Object.assign({ text: t('scriptEx'), lang: VOICE_LANGS.includes(lang()) ? lang() : 'en', voice: 'b0', speed: 1, feel: 0.5, live: true }, S.voice);
+  const o = S.voice = Object.assign({ text: t('scriptEx'), lang: VOICE_LANGS.includes(lang()) ? lang() : 'en', voice: 'b0', speed: 1, feel: 0.7, live: true }, S.voice);
   if (!loaded) loadMine().then(m => m.length && draw());
   const own = o.voice[0] === 'm' && mine.some(m => 'm' + m.id === o.voice);
   if (o.voice[0] === 'm' && loaded && !own) o.voice = 'b0';
