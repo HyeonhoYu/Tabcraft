@@ -31,7 +31,7 @@ export function voiceView() {
   <textarea class="tallbox" id="vText" maxlength="${MAX}" placeholder="${esc(t('scriptPh'))}">${esc(o.text)}</textarea><div class="under"><span></span><span id="n"></span></div></div>
   <div class="row">${field('vLang', t('readIn'), langs.map(l => [l, langName(l)]), o.lang)}<label class="fld"><span>${t('reader')}</span><select id="vWho">${readerOptions(o.voice)}</select></label>
   <label class="fld"><span>${own ? t('feel') : t('speed')} <b id="sv"></b></span><input type="range" id="vRange" ${own ? `min="0.25" max="1" step="0.05" value="${o.feel}"` : `min="0.7" max="1.4" step="0.05" value="${o.speed}"`}></label></div>
-  ${own ? `<p class="note" style="margin:0">${t('feelNote')}</p>` : ''}
+  ${own ? `<p class="note" style="margin:0">${t('feelNote')} ${t('ownNote')}</p>` : ''}
   <label class="check"><input type="checkbox" id="vLive"${o.live ? ' checked' : ''}>${t('live')}</label>
   <button type="button" class="btn go" id="go">${t('makeVoice')}</button>
   <div id="own"><div class="scene" style="display:flex;flex-wrap:wrap;align-items:center"><button type="button" class="btn small" id="add">${t('addVoice')}</button>${mine.map(m => `<span class="btn small" style="cursor:default">${esc(m.name)}<button type="button" class="quiet btn sq" style="width:auto;min-height:0" data-rm="${m.id}">${t('del')}</button></span>`).join('')}</div></div>`);

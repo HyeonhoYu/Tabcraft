@@ -1,4 +1,5 @@
 // Starts and stops the AI models. Only one of the heavy ones stays in memory at a time.
+import { sturdyFetch } from './sturdy-fetch.js';
 const live = {}; // name -> function that frees it
 async function only(name) { for (const k of Object.keys(live)) if (k !== name) { const f = live[k]; delete live[k]; try { await f(); } catch (e) { console.warn(e); } } }
 const aborted = () => new DOMException('stopped', 'AbortError');
@@ -60,7 +61,7 @@ export async function makeSong(o, { onPhase, signal }) {
   onPhase('starting');
   const { AceStepWebGpu, requestAceDevice, huggingFaceSource, CachedModelSource } = await import('../vendor/ace.js');
   if (!song) {
-    const counted = async (u, i) => { const r = await fetch(u, i); if (!r.ok || !r.body) return r;
+    const counted = async (u, i) => { const r = await sturdyFetch(u, i); if (!r.ok || !r.body) return r;
       return new Response(r.body.pipeThrough(new TransformStream({ transform(c, x) { songBytes += c.length; songTell(songBytes); x.enqueue(c); } })), r); };
     const src = subdirectory => new CachedModelSource(huggingFaceSource({ repo: 'ACE-Step/Ace-Step1.5', revision: '19671f406d603126926c1b7e2adc169acbcade22', subdirectory, fetch: counted }), { cache: cacheStore });
     const ctx = await requestAceDevice({ powerPreference: 'high-performance', requiredLimits: l => ({ maxBufferSize: l.maxBufferSize, maxStorageBufferBindingSize: l.maxStorageBufferBindingSize }) });
@@ -114,7 +115,7 @@ export async function inspect() {
   const s = yes => yes ? (phone ? 'heavy' : 'ok') : 'no';
   return { voice: typeof WebAssembly === 'object' && !!window.Worker ? 'ok' : 'no', own: s(gpu), song: s(gpu), picture: s(gpu && f16), movie: window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? 'ok' : 'no' };
 }
-const OURS = ['tabcraft-voice-1', SONG_CACHE, 'flux2-klein-weights-v1'];
+const OURS = ['tabcraft-voice-1', 'tabcraft-clone-1', SONG_CACHE, 'flux2-klein-weights-v1'];
 export async function modelBytes() { try { return (await navigator.storage.estimate()).usageDetails?.caches ?? (await navigator.storage.estimate()).usage ?? 0; } catch { return 0; } }
 export async function clearModels() {
   await only(''); vw?.terminate(); vw = null;

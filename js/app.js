@@ -48,7 +48,7 @@ export function paint() {
   $('b', el).textContent = t(job.phase);
   $('span', el).textContent = !job.b ? '' : job.phase === 'getting' ? `${mb(job.a)} / ${mb(job.b)}` : `${Math.round(pct)}%`;
   $('.bar', el).classList.toggle('wait', wait); $('i', el).style.width = wait ? '' : pct + '%';
-  $('small', el).textContent = job.note || '';
+  $('small', el).textContent = job.phase === 'getting' ? t('once') : job.note || '';
 }
 
 // ---- finished work --------------------------------------------------------------
