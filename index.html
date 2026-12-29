@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabcraft</title>
+<meta name="description" content="Make voices, songs, pictures and movies with AI that runs inside your own browser. Free, no account.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Tabcraft"><meta property="og:description" content="Make voices, songs, pictures and movies with AI that runs inside your own browser.">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+// Turn on multi-core mode once, then reload. Skipped inside frames and where the browser does not support it.
+if ('serviceWorker' in navigator && window.isSecureContext && window.top === window.self) {
+  navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    try { if (!window.crossOriginIsolated && !sessionStorage.tcReloaded) { sessionStorage.tcReloaded = 1; location.reload(); } } catch (e) {}
+  }).catch(function () {});
+}
+</script>
+</head>
+<body>
+<header class="top"><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ff6b4a" d="M2 6h9v9H2z"/><path fill="#ffc93c" d="M12 2h9l3 13H12z"/><path fill="#57c4e5" d="M2 16h9v12H2z"/><path fill="#b99cff" d="M12 16h18v12H12z"/></svg>Tabcraft</a><nav id="nav"></nav><label class="lang"><span class="sr" id="langLabel">Language</span><select id="lang"></select></label></header>
+<main id="main"><noscript><p class="wrap">Tabcraft needs JavaScript.</p></noscript></main>
+<footer id="foot"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
